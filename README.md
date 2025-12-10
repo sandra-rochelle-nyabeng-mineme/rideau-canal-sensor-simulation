@@ -26,27 +26,19 @@ All data is sent to **Azure IoT Hub** through device connection strings.
 
 This simulator is required for testing the real-time pipeline and generating enough data for Stream Analytics, Cosmos DB, and Blob Storage.
 
-Azure IoT Hub → Stream Analytics → Cosmos DB → Blob Storage → Web Dashboard.
+The system processes real-time telemetry through a continuous pipeline, where Azure IoT Hub receives sensor messages, Stream Analytics aggregates and evaluates the data, Cosmos DB stores the processed results for fast retrieval, Blob Storage archives raw events for long-term retention, and the Web Dashboard visualizes the latest conditions and trends for end users.
+
 
 
 ## Technologies Used
 
-- **Python 3.10+**  
-- **Azure IoT Device SDK (azure-iot-device)**  
-- **python-dotenv** for environment variables  
-- **Random module** for sensor data generation  
--   Standard Python libraries:
-  - `random` (sensor value simulation)
-  - `time`
-  - `datetime`
-  - `json`
-  - `os`
+The simulator is implemented in Python and uses the Azure IoT Device SDK to securely send telemetry messages to Azure IoT Hub. The `python-dotenv` library is used to load device connection strings from a local `.env` file, ensuring credentials remain outside the source code. Together with randomized sensor data generation and timed message loops, these tools enable a continuous and realistic simulation of ice-monitoring readings for the real-time analytics pipeline.
 
 
+<br>
 
 ## 2.Prerequisites
 
-Before running this project, ensure you have:
 
 Before running this simulator, you must have:
 
@@ -60,21 +52,20 @@ Before running this simulator, you must have:
    - `device-nac`
 
 3. **Device Connection Strings** for each device
-   - Found in:  
-     Azure Portal → IoT Hub → Devices → your device → *Connection string (primary key)*
+   - Found in:  In the Azure Portal, the device connection string is found under IoT Hub → Devices → select the device → **Connection string (primary key)**.
+
 
 4. **Local environment**
-   - Python 3.10+ installed
-   - `pip` available
-   - Internet access (to send messages to Azure)
 
+A local environment with Python 3.10+ and `pip` is required, along with an active internet connection to allow the simulator to send telemetry to Azure.
+<br>
 
 ## 3.Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/yourusername/rideau-canal-sensor-simulation.git
+git clone https://github.com/sandra-rochelle-nyabeng-mineme/rideau-canal-sensor-simulation.git 
 cd rideau-canal-sensor-simulation
 ```
 
@@ -112,7 +103,7 @@ Make sure:
 - Each connection string matches exactly the one shown in the Azure Portal for the corresponding device.
 - Devices are enabled in the IoT Hub.
 
-⚠️ Do not commit your .env file. It should be ignored via .gitignore.
+Do not commit your .env file. It should be ignored via .gitignore.
 
 ## 5.Usage
 
@@ -139,6 +130,9 @@ To stop the simulator, press:
 ```text
 Ctrl + C
 ```
+
+<br>
+
 ## 6.Code Structure
 sensor_simulator.py
 
@@ -189,9 +183,8 @@ For each device, the script builds a JSON payload:
  - Generate sensor values
  - Serialize to JSON
  - Wrap in Message and send to IoT Hub
-
-- Wait SEND_INTERVAL_SECONDS
-- Repeat until user interrupts (Ctrl+C)
+ - Wait SEND_INTERVAL_SECONDS
+ - Repeat until user interrupts (Ctrl+C)
 
 ## 7.Sensor Data Format
 **JSON Schema**
@@ -220,6 +213,8 @@ Example Message
 }
 ```
 This message format is consumed directly by Azure Stream Analytics and used for aggregation and safety status calculation.
+
+<br>
 
 ## 8.Troubleshooting
 ### 1.Script runs but IoT Hub shows 0 messages
